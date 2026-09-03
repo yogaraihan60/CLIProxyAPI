@@ -1550,6 +1550,9 @@ func (e *AntigravityExecutor) applyAntigravity429StateWithEvictAll(ctx context.C
 		if useCredits && antigravityHasExplicitCreditsBalanceExhaustedReason(bodyBytes) && !antigravityCoolingDisabled(auth, cfg) {
 			markAntigravityCreditsPermanentlyDisabled(auth)
 		}
+		// Synchronously refresh the upstream quota-summary hint so the
+		// retry-after injection that follows reads the real bucket deadline.
+		e.markAntigravityQuotaExhausted(ctx, auth)
 	default:
 		if evictAll {
 			closeAntigravityAuthIdleTransports(auth)
@@ -1733,7 +1736,7 @@ func (e *AntigravityExecutor) applyAntigravityUpstreamError(
 			closeAntigravityAuthIdleTransports(auth)
 		}
 	}
-	return newAntigravityStatusErrWithHeaders(statusCode, headers, body)
+	return e.withAntigravityQuotaRetryAfter(auth, upstreamModel, newAntigravityStatusErrWithHeaders(statusCode, headers, body))
 }
 
 func (e *AntigravityExecutor) applyAntigravityUpstreamStopError(

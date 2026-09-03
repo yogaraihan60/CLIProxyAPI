@@ -899,6 +899,7 @@ func (e *AntigravityExecutor) ensureAccessTokenWithOptions(ctx context.Context, 
 		if discoverProject {
 			e.maybeRefreshAntigravityCreditsHint(ctx, auth, accessToken)
 		}
+		e.maybeRefreshAntigravityQuotaSummary(ctx, auth, accessToken)
 		return accessToken, nil, false, nil
 	}
 	expectedGrant := antigravityHomeGrantScope(auth)
@@ -931,6 +932,7 @@ func (e *AntigravityExecutor) ensureAccessTokenWithOptions(ctx context.Context, 
 			if discoverProject {
 				e.maybeRefreshAntigravityCreditsHint(callCtx, refreshed, token)
 			}
+			e.maybeRefreshAntigravityQuotaSummary(callCtx, refreshed, token)
 			return refreshed, nil
 		}
 		refreshed, errToken := e.refreshTokenWithOptions(refreshCtx, latest.Clone(), callCtx, discoverProject)
@@ -948,6 +950,7 @@ func (e *AntigravityExecutor) ensureAccessTokenWithOptions(ctx context.Context, 
 		if discoverProject {
 			e.maybeRefreshAntigravityCreditsHint(ctx, auth, accessToken)
 		}
+		e.maybeRefreshAntigravityQuotaSummary(ctx, auth, accessToken)
 		return accessToken, nil, false, nil
 	}
 	if e.cfg != nil && e.cfg.Home.Enabled {
@@ -962,6 +965,7 @@ func (e *AntigravityExecutor) ensureAccessTokenWithOptions(ctx context.Context, 
 	if discoverProject && !refreshedLocal && !refreshedViaHome {
 		e.maybeRefreshAntigravityCreditsHint(ctx, updated, token)
 	}
+	e.maybeRefreshAntigravityQuotaSummary(ctx, updated, token)
 	return token, updated, refreshedLocal, nil
 }
 
@@ -1293,6 +1297,7 @@ func (e *AntigravityExecutor) refreshTokenWithOptions(ctx context.Context, auth 
 		}
 		e.queueAntigravityCreditsRefresh(ctx, auth, accessToken, 0)
 	}
+	e.maybeRefreshAntigravityQuotaSummary(ctx, auth, tokenResp.AccessToken)
 	return auth, nil
 }
 
